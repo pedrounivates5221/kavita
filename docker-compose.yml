@@ -1,0 +1,50 @@
+services:
+  kavita:
+    build: .
+    # Alternativamente, use a imagem oficial:
+    # image: jvmilazz0/kavita:latest
+    container_name: kavita-server
+    restart: unless-stopped
+    
+    ports:
+      - "5000:5000"
+    
+    environment:
+      - TZ=America/Sao_Paulo
+      - PUID=1000
+      - PGID=1000
+    
+    volumes:
+      # Configuração do Kavita
+      - ./kavita-config:/kavita/config
+      - ./kavita-data:/kavita/data
+      - ./kavita-logs:/kavita/logs
+      
+      # Suas bibliotecas de mídia (ajuste os caminhos conforme necessário)
+      - ./manga:/manga:ro
+      - ./books:/books:ro
+      - ./comics:/comics:ro
+      
+      # Opcional: Cache
+      - ./kavita-cache:/kavita/cache
+    
+    # Recursos limitados (opcional)
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+    
+    # Healthcheck
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5000/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+# Opcional: Configuração de rede customizada
+networks:
+  default:
+    name: kavita-network
